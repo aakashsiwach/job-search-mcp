@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: jobpilot-mcp
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: pip install .
+    startCommand: uvicorn jobpilot.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: MCP_AUTH_TOKEN
+        generateValue: true
