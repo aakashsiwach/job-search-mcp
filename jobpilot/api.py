@@ -13,7 +13,7 @@ from jobpilot.domain.jobs import SearchResult
 from jobpilot.mcp_server import mcp
 from jobpilot.services.search import search_jobs as run_search
 
-mcp_app = mcp.http_app(path="/", stateless_http=True)
+mcp_app = mcp.http_app(path="/mcp", stateless_http=True)
 app = FastAPI(title="JobPilot MCP API", version="0.1.0", lifespan=mcp_app.lifespan)
 
 # Public MCP access is intended for read-only job discovery. Keep a conservative
@@ -101,4 +101,6 @@ def search(
     return run_search(query, location, results_wanted, hours_old, remote)
 
 
-app.mount("/mcp", mcp_app)
+# Mounted last at the root so POST /mcp is served directly (no 307 redirect to /mcp/,
+# which Claude's connector client does not follow). FastAPI routes above take precedence.
+app.mount("/", mcp_app)
