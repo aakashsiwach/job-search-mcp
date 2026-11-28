@@ -43,8 +43,8 @@ class JobSpyProvider:
             if not title or not url:
                 continue
             posted_at = _datetime(row.get("date_posted"))
-            jobs.append(
-                JobPosting(
+            try:
+                job = JobPosting(
                     source=_text(row.get("site")) or self.name,
                     source_id=_text(row.get("id")),
                     title=title,
@@ -60,7 +60,10 @@ class JobSpyProvider:
                     salary_period=_text(row.get("interval")),
                     salary_raw=_text(row.get("salary_source")),
                 )
-            )
+            except ValueError:
+                # Skip one malformed listing instead of failing the whole search.
+                continue
+            jobs.append(job)
         return jobs
 
 
@@ -78,9 +81,13 @@ def _text(value: Any) -> str | None:
 
 def _number(value: Any) -> float | None:
     try:
-        return float(value) if value is not None else None
+        number = float(value) if value is not None else None
     except (TypeError, ValueError):
         return None
+    # JobSpy emits NaN for missing salaries; treat NaN/inf/negative as unknown.
+    if number is None or number != number or number in (float("inf"), float("-inf")) or number < 0:
+        return None
+    return number
 
 
 def _datetime(value: Any) -> datetime | None:
