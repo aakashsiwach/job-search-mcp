@@ -1,0 +1,1 @@
+"""Job discovery provider adapters."""
