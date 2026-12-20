@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
 import math
+from datetime import UTC, datetime
 from typing import Any
 
 from jobpilot.domain.jobs import JobPosting
@@ -86,7 +86,7 @@ def _number(value: Any) -> float | None:
     except (TypeError, ValueError):
         return None
     # JobSpy emits NaN for missing salaries; treat NaN/inf/negative as unknown.
-    if number is None or number != number or number in (float("inf"), float("-inf")) or number < 0:
+    if number is None or math.isnan(number) or math.isinf(number) or number < 0:
         return None
     return number
 
