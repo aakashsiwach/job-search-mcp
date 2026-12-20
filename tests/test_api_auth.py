@@ -1,7 +1,7 @@
 from jobpilot.api import (
+    _request_times,
     _valid_bearer_token,
     _within_mcp_rate_limit,
-    _request_times,
 )
 
 
