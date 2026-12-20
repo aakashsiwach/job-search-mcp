@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+import math
+from datetime import UTC, datetime
 from typing import Any
 
 from jobpilot.domain.jobs import JobPosting
@@ -35,7 +36,7 @@ class JobSpyProvider:
             country_indeed="India",
             description_format="markdown",
         )
-        fetched_at = datetime.now(timezone.utc)
+        fetched_at = datetime.now(UTC)
         jobs: list[JobPosting] = []
         for row in frame.to_dict(orient="records"):
             title = _text(row.get("title"))
@@ -71,7 +72,7 @@ def _text(value: Any) -> str | None:
     if value is None:
         return None
     try:
-        if value != value:  # NaN
+        if isinstance(value, float) and math.isnan(value):
             return None
     except (TypeError, ValueError):
         pass
@@ -85,7 +86,7 @@ def _number(value: Any) -> float | None:
     except (TypeError, ValueError):
         return None
     # JobSpy emits NaN for missing salaries; treat NaN/inf/negative as unknown.
-    if number is None or number != number or number in (float("inf"), float("-inf")) or number < 0:
+    if number is None or math.isnan(number) or math.isinf(number) or number < 0:
         return None
     return number
 
@@ -94,9 +95,9 @@ def _datetime(value: Any) -> datetime | None:
     if value is None:
         return None
     if isinstance(value, datetime):
-        return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
+        return value.replace(tzinfo=UTC) if value.tzinfo is None else value
     try:
         parsed = datetime.fromisoformat(str(value))
-        return parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed
+        return parsed.replace(tzinfo=UTC) if parsed.tzinfo is None else parsed
     except ValueError:
         return None
