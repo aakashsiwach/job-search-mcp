@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+import math
 from typing import Any
 
 from jobpilot.domain.jobs import JobPosting
@@ -71,7 +72,7 @@ def _text(value: Any) -> str | None:
     if value is None:
         return None
     try:
-        if value != value:  # NaN
+        if isinstance(value, float) and math.isnan(value):
             return None
     except (TypeError, ValueError):
         pass
