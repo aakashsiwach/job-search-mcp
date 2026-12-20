@@ -22,5 +22,5 @@ def search_jobs(
             remote=remote,
         )
         return SearchResult(jobs=jobs)
-    except Exception as exc:  # provider errors are returned, not hidden
+    except Exception as exc:  # provider errors are returned, not hidden  # noqa: BLE001
         return SearchResult(jobs=[], failures=[ProviderFailure(provider=provider.name, message=str(exc))])
